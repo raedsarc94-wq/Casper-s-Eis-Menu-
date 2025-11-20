@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Caspers Eis – Digitale Speisekarte</title>
+
+  <style>
+    :root {
+      --bg: #021728;
+      --bg-card: #062338;
+      --accent: #00b5ff;
+      --accent-soft: #13a0e0;
+      --text: #f8f9fb;
+      --muted: #b6c0cc;
+      --price: #ff4b4b;
+      --border-soft: rgba(255,255,255,0.12);
+      --radius: 14px;
+      --shadow-soft: 0 10px 25px rgba(0,0,0,0.35);
+      --font-main: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+                   sans-serif;
+      --font-script: "Pacifico", "Brush Script MT", cursive;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-main);
+      background: radial-gradient(circle at top, #05345c 0, #02101e 55%, #01060c 100%);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 14px 40px;
+    }
+
+    header {
+      text-align: center;
+      padding: 14px 10px 10px;
+    }
+
+    header img.logo {
+      height: 90px;
+      width: 90px;
+      border-radius: 50%;
+      object-fit: cover;
+      box-shadow: 0 0 14px rgba(0,0,0,0.5);
+      margin-bottom: 8px;
+    }
+
+    header h1 {
+      font-family: var(--font-script);
+      font-size: 2rem;
+      color: var(--accent);
+      margin-bottom: 2px;
+      letter-spacing: 0.03em;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .section {
+      background: linear-gradient(145deg,
+        rgba(6,35,56,0.98),
+        rgba(3,18,31,0.96));
+      border-radius: var(--radius);
+      padding: 16px 14px 12px;
+      box-shadow: var(--shadow-soft);
+      margin-top: 16px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .section--light {
+      background: radial-gradient(circle at top left,
+        rgba(18,76,122,0.96),
+        rgba(3,18,31,0.96));
+    }
+
+    .section-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .section-title h2 {
+      font-family: var(--font-script);
+      font-size: 1.4rem;
+      color: var(--accent);
+      letter-spacing: 0.03em;
+    }
+
+    .section-title span.sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .items {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px 8px;
+      font-size: 0.95rem;
+      padding: 8px 8px 6px;
+      border-radius: 10px;
+      background: rgba(1,12,23,0.35);
+    }
+
+    .item--no-bg {
+      background: transparent;
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    .item-name {
+      font-weight: 600;
+    }
+
+    .item-desc {
+      grid-column: 1 / -1;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .item-price {
+      font-weight: 600;
+      color: var(--price);
+      white-space: nowrap;
+      justify-self: end;
+    }
+
+    .allergen {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--accent-soft);
+      margin-left: 4px;
+    }
+
+    .note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .note strong {
+      color: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+    }
+
+    .allergen-legend {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 0.8rem;
+    }
+
+    .legend-item {
+      padding: 6px 8px;
+      border-radius: 9px;
+      background: rgba(1,12,23,0.8);
+    }
+
+    .legend-item code {
+      font-weight: 700;
+      color: var(--accent);
+      margin-right: 4px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: var(--accent-soft);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (min-width: 720px) {
+      header h1 { font-size: 2.2rem; }
+      .section { padding: 18px 18px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <header>
+      <img src="caspers-logo.png" alt="Caspers Eis Logo" class="logo" />
+      <h1>Caspers Eis</h1>
+      <p>Digitale Speisekarte – Globus Neutraubling</p>
+      <p class="note"><strong>Alle Preise in Euro, inklusive gesetzlicher Mehrwertsteuer.</strong></p>
+    </header>
+
+    <!-- Portionen, Kinder & Eissorten (Seite 2) -->
+    <section class="section section--light" id="portionen">
+      <div class="section-title">
+        <h2>Portionen am Tisch</h2>
+        <span class="sub">Unsere Eissorten &amp; Kinder</span>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="items">
+            <div class="item">
+              <div class="item-name">Kleine Portion (3 Kugeln)</div>
+              <div class="item-price">5,10</div>
+            </div>
+            <div class="item">
+              <div class="item-name">Mittlere Portion (4 Kugeln)</div>
+              <div class="item-price">6,80</div>
+            </div>
+            <div class="item">
+              <div class="item-name">Große Portion (5 Kugeln)</div>
+              <div class="item-price">8,50</div>
+            </div>
+            <div class="item item--no-bg">
+              <div class="item-name">
+                Portion Sahne <span class="allergen">G,P</span>
+              </div>
+              <div class="item-price">0,50</div>
+            </div>
+            <div class="item item--no-bg">
+              <div class="item-name">Portion Soße</div>
+              <div class="item-price">0,50</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title" style="margin-bottom:8px;">
+            <h2 style="font-size:1.25rem;">Für unsere kleinen Gäste</h2>
+          </div>
+          <div class="items">
+            <div class="item">
+              <div>
+                <div class="item-name">Kinder Portion</div>
+                <div class="item-desc">Kleine Eisportion für Kinder.</div>
+              </div>
+              <div class="item-price">2,90</div>
+            </div>
+            <div class="item">
+              <div>
+                <div class="item-name">Kinder Spaghettieis</div>
+                <div class="item-desc">Spaghettieis speziell für Kinder.</div>
+              </div>
+              <div class="item-price">4,90</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="note"><strong>Milcheis:</strong> Vanille (G,P), Schoko (F,G,P), Amarena (G,P), Stracciatella (G,P), Haselnuss (E,G,P), Pistazie (E,G,P), Karamell (G,P), Joghurt, Cookies (A,G,P), Raffaello (G,P), Kaffee (G,P), Tiramisu (A,G,P).</p>
+      <p class="note"><strong>Fruchteis:</strong> Erdbeere, Himbeere, Mango, Zitrone, Banane.</p>
+    </section>
+
+    <!-- Klassische Eisspezialitäten ohne Früchte (Seite 3–4) -->
+    <section class="section" id="klassische-eis">
+      <div class="section-title">
+        <h2>Klassische Eisspezialitäten</h2>
+        <span class="sub">ohne Früchte</span>
+      </div>
+
+      <div class="items">
+        <div class="item">
+          <div>
+            <div class="item-name">
+              Schoko Becher <span class="allergen">A,F,G,P</span>
+            </div>
+            <div class="item-desc">
+              Schoko- und Vanilleeis, Sahne, Schokosoße und Raspelschokolade.
+            </div>
+          </div>
+          <div class="item-price">6,50</div>
+        </div>
+
+        <div class="item">
+          <div>
+            <div class="item-name">
+              Haselnuss Becher <span class="allergen">A,E,G,P</span>
+            </div>
+            <div class="item-desc">
+              Schoko- und Haselnusseis, Sahne, Haselnuss-Soße und Haselnüsse.
+            </div>
+          </div>
+          <div class="item-price">6,50</div>
+        </div>
+
+        <div class="item">
+          <div>
+            <div class="item-name">
+              Amarena Becher <span class="allergen">A,G,P</span>
+            </div>
+            <div class="item-desc">
+              Milcheis, Sahne, Amarena-Kirschen, Soße und Raspelschokolade.
+            </div>
+          </div>
+          <div class="item-price">6,50</div>
+        </div>
+
+        <div class="item">
+          <div>
+            <div class="item-name">
+              Karamell Becher <span class="allergen">A,G,P</span>
+            </div>
+            <div class="item-desc">
+              Milch- und Vanilleeis, Sahne, Karamellstückchen und Soße.
+            </div>
+          </div>
+          <div class="item-price">6,50</div>
+        </div>
+
+        <div class="item">
+          <div>
+            <div class="item-name">
+              Mocca Becher <span class="allergen">A,G,P</span>
+            </div>
+            <div class="item-desc">
+              Mocca- und Vanilleeis, Mocca Flip und Kaffeesoße.
+            </div>
+          </div>
+          <div class="item-price">6,50</div>
+        </div>
+
+        <div class="item">
+          <div>
+            <div class="item-name">
+              Bacio Cup <span class="allergen">A,E,F,G,P</span>
+            </div>
+            <div class="item-desc">
+              Bacio, Haselnuss, Stracciatellaeis, Schoko- und Nusssoße.
+            </div>
+          </div>
+          <div class="item-price">6,50</div>
+        </div>
+
+        <div class="item">
+          <div>
+            <div class="item-name">
+              Copa Exclusiva <span class="allergen">A,E,F,G,P</span>
+            </div>
+            <div class="item-desc">
+              Gemischtes Milcheis, Sahne, verschiedene Nüsse, Schoko- und Nusssoße.
+            </div>
+          </div>
+          <div class="item-price">6,50</div>
+        </div>
+
+        <div class="item">
+          <div>
+            <div class="item-name">
+              Coppa Tiramisu <span class="allergen">A,F,G,P</span>
+            </div>
+            <div class="item-desc">
+              Tiramisu- und Vanilleeis, Sahne, Kakaopulver und Soße.
+            </div>
+          </div>
+          <div class="item-price">6,50</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Eisspezialitäten mit frischen Früchten (Seite 5–6) -->
+    <section class="section" id="eis-fruechte">
+      <div class="section-title">
+        <h2>Eisspezialitäten mit frischen Früchten</h2>
+        <span class="sub">fruchtig &amp; frisch</span>
+      </div>
+
+      <div class="items">
+        <div class="item">
+          <div class="item-name">
+            Caspers Becher <span class="allergen">A,G,P</span>
+          </div>
+          <div class="item-desc">
+            Eis nach Wahl mit Obstsalat, Sahne, Soße und frischen Früchten der Saison.
+          </div>
+          <div class="item-price">8,90</div>
+        </div>
+
+        <div class="item">
+          <div class="item-name">
+            Früchte Becher <span class="allergen">A,G,P</span>
+          </div>
+          <div class="item-desc">
+            Eis nach Wahl mit Obstsalat, Sahne, Soße und frischen Früchten der Saison.
+          </div>
+          <div class="item-price">6,90</div>
+        </div>
+
+        <div class="item">
+          <div class="item-name">
+            Mango Cup <span class="allergen">A,G,P</span>
+          </div>
+          <div class="item-desc">
+            Mango- und Milcheis, frische Mango, Sahne und Soße.
+          </div>
+          <div class="item-price">6,90</div>
+        </div>
+
+        <div class="item">
+          <div class="item-name">
+            Wald Cup <span class="allergen">A,G,P</span>
+          </div>
+          <div class="item-desc">
+            Gemischtes Eis, Rote Grütze, Soße und Waldfrüchte.
+          </div>
+          <div class="item-price">6,50</div>
+        </div>
+
+        <div class="item">
+          <div class="item-name">
+            Hawaii Becher <span class="allergen">A,G,P</span>
+          </div>
+          <div class="item-desc">
+            Frucht- und Milchspeiseeis, frische Ananasstückchen und Sahne.
+          </div>
+          <div class="item-price">6,90</div>
+        </div>
+
+        <div class="item">
+          <div class="item-name">
+            Banana Split <span class="allergen">A,F,G,P</span>
+          </div>
+          <div class="item-desc">
+            Gemischtes Eis, Bananeneis, Banane, Sahne und Schokosoße.
+          </div>
+          <div class="item-price">6,90</div>
+        </div>
+
+        <div class="item">
+          <div class="item-name">
+            Himbeer Becher <span class="allergen">A,G,P</span>
+          </div>
+          <div class="item-desc">
+            Vanille- und Himbeereis, Sahne, frische Himbeeren und Himbeersoße.
+          </div>
+          <div class="item-price">6,90</div>
+        </div>
+
+        <div class="item">
+          <div class="item-name">
+            Jumbo Jet Banane <span class="allergen">A,G,P</span>
+          </div>
+          <div class="item-desc">
+            Gemischtes Eis, Fruchteis mit frischen Bananen, Sahne, Bananen-Flip und Schokosoße.
+          </div>
+          <div class="item-price">6,90</div>
+        </div>
+
+        <div class="item">
+          <div class="item-name">
+            Erdbeer Becher <span class="allergen">A,G,P</span>
+          </div>
+          <div class="item-desc">
+            Vanille- und Erdbeereis, Sahne, frische aromatische Erdbeeren und Erdbeersoße.
+          </div>
+          <div class="item-price">6,90</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kulinarische Eisspezialitäten (Seite 7) -->
+    <section class="section" id="kulinarische-eis">
+      <div class="section-title">
+        <h2>Kulinarische Eisspezialitäten</h2>
+        <span class="sub">Spaghetti &amp; Pizza Eis</span>
+      </div>
+
+      <div class="items">
+        <div class="item">
+          <div class="item-name">
+            Spaghetti Eis <span class="allergen">A,G,P</span>
+          </div>
+          <div class="item-desc">
+            Eis nach Ihrer Wahl, Sahne, mit frischen Erdbeerstückchen und weißer geraspelter Schokolade.
+          </div>
+          <div class="item-price">6,50</div>
+        </div>
+
+        <div class="item">
+          <div class="item-name">
+            Spaghetti Fantasia <span class="allergen">A,F,G,P</span>
+          </div>
+          <div class="item-desc">
+            Eis nach Ihrer Wahl, Sahne, mit verschiedenen frischen Früchten und weißer geraspelter Schokolade.
+          </div>
+          <div class="item-price">7,90</div>
+        </div>
+
+        <div class="item">
+          <div class="item-name">
+            Spaghetti Carbonara <span class="allergen">A,E,G,P</span>
+          </div>
+          <div class="item-desc">
+            Eis nach Ihrer Wahl, Sahne, mit verschiedenen Nüssen und Nusssoße.
+          </div>
+          <div class="item-price">7,90</div>
+        </div>
+
+        <div class="item">
+          <div class="item-name">
+            Spaghetti Bonita <span class="allergen">A,F,G,P</span>
+          </div>
+          <div class="item-desc">
+            Vanilleeis mit frischen Bananen, Schokosoße und weißer geraspelter Schokolade.
+          </div>
+          <div class="item-price">7,90</div>
+        </div>
+
+        <div class="item">
+          <div class="item-name">
+            Pizza Eis <span class="allergen">A,G,P</span>
+          </div>
+          <div class="item-desc">
+            Vanilleeis, Sahne, Erdbeersoße und verschiedene frische Früchte.
+          </div>
+          <div class="item-price">7,90</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Joghurt-Spezialitäten (Seite 8) -->
+    <section class="section" id="joghurt">
+      <div class="section-title">
+        <h2>Joghurt-Spezialitäten</h2>
+        <span class="sub">herrlich frisch</span>
+      </div>
+
+      <div class="items">
+        <div class="item">
+          <div class="item-name">
+            Joghurt Cocktail <span class="allergen">A,G,P</span>
+          </div>
+          <div class="item-desc">
+            Gemischtes Eis, Rote Grütze, frischer Joghurt, Sahne und mit frischen Früchten der Saison dekoriert.
+          </div>
+          <div class="item-price">7,90</div>
+        </div>
+        <div class="item">
+          <div class="item-name">
+            Joghurt Tropical <span class="allergen">A,G,P</span>
+          </div>
+          <div class="item-desc">
+            Mit tropischen Früchten.
+          </div>
+          <div class="item-price">7,90</div>
+        </div>
+        <div class="item">
+          <div class="item-name">
+            Joghurt Fantasia <span class="allergen">A,G,P</span>
+          </div>
+          <div class="item-desc">
+            Verschiedene Früchte (Obstsalat).
+          </div>
+          <div class="item-price">7,90</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Smoothies aus Eis (Seite 9) -->
+    <section class="section" id="smoothies-eis">
+      <div class="section-title">
+        <h2>Smoothies aus Eis</h2>
+        <span class="sub">cremig &amp; kalt</span>
+      </div>
+
+      <div class="items">
+        <div class="item">
+          <div class="item-name">
+            Erdbeer Smoothie <span class="allergen">G,P</span>
+          </div>
+          <div class="item-desc">
+            Erdbeereis mit frischem Joghurt, Sahne, Früchten und Soße.
+          </div>
+          <div class="item-price">4,90</div>
+        </div>
+        <div class="item">
+          <div class="item-name">
+            Himbeer Smoothie <span class="allergen">G,P</span>
+          </div>
+          <div class="item-desc">
+            Himbeereis mit frischem Joghurt, Sahne, Früchten und Soße.
+          </div>
+          <div class="item-price">4,90</div>
+        </div>
+        <div class="item">
+          <div class="item-name">
+            Italia Smoothie <span class="allergen">G,P</span>
+          </div>
+          <div class="item-desc">
+            Fruchteis mit frischem Joghurt, Sahne, mit Erdbeeren und Kiwi dekoriert und Soße.
+          </div>
+          <div class="item-price">4,90</div>
+        </div>
+        <div class="item">
+          <div class="item-name">
+            Joghurt Frappe <span class="allergen">G,P</span>
+          </div>
+          <div class="item-desc">
+            Frischer Joghurt, Eis nach Wahl der Fruchtart, frische Früchte gemixt mit Sahne und Soße.
+          </div>
+          <div class="item-price">4,90</div>
+        </div>
+        <div class="item">
+          <div class="item-name">
+            Flipper <span class="allergen">G,P</span>
+          </div>
+          <div class="item-desc">
+            Vanille- und Zitroneneis mit Orangensaft, Sahne und einem Schuss Amarenasoße.
+          </div>
+          <div class="item-price">4,90</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Smoothies aus Früchten & Säfte (Seite 10) -->
+    <section class="section" id="smoothies-fruechte">
+      <div class="section-title">
+        <h2>Smoothies aus Früchten</h2>
+        <span class="sub">mit Milch</span>
+      </div>
+
+      <div class="items">
+        <div class="item">
+          <div class="item-name">
+            Erdbeer Smoothie <span class="allergen">G,P</span>
+          </div>
+          <div class="item-desc">
+            Erdbeer-Milch-Cocktail, Sahne, mit Erdbeerstückchen dekoriert und Soße.
+          </div>
+          <div class="item-price">4,90</div>
+        </div>
+        <div class="item">
+          <div class="item-name">
+            Bananen Smoothie <span class="allergen">G,P</span>
+          </div>
+          <div class="item-desc">
+            Banane-Milch-Cocktail, Sahne, mit Bananen-Stückchen dekoriert und Soße.
+          </div>
+          <div class="item-price">4,90</div>
+        </div>
+        <div class="item">
+          <div class="item-name">
+            Avocado Smoothie <span class="allergen">G,P</span>
+          </div>
+          <div class="item-desc">
+            Avocado-Milch-Cocktail, Sahne, mit verschiedenen Früchten dekoriert und Soße.
+          </div>
+          <div class="item-price">4,90</div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top:14px;">
+        <h2>Frisch gepresste Säfte</h2>
+        <span class="sub">0,35 l</span>
+      </div>
+
+      <div class="items">
+        <div class="item">
+          <div class="item-name">Frischer Orangen-Saft 0,35 l</div>
+          <div class="item-price">6,50</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Frischer Mango-Bananen-Saft 0,35 l</div>
+          <div class="item-price">6,50</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Frischer Apfel-Ingwer-Saft 0,35 l</div>
+          <div class="item-price">4,50</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Frischer Erdbeer-Mango-Saft 0,35 l</div>
+          <div class="item-price">6,50</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Frischer Multivitamin-Saft 0,35 l</div>
+          <div class="item-price">4,90</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Verschiedene Säfte nach Wahl 0,35 l</div>
+          <div class="item-price">6,50</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hausgemachte Limonaden (Seite 11) -->
+    <section class="section" id="limonaden">
+      <div class="section-title">
+        <h2>Hausgemachte Limonaden</h2>
+        <span class="sub">0,3 l</span>
+      </div>
+
+      <div class="items">
+        <div class="item">
+          <div class="item-name">Apfel-Granatapfel-Limonade 0,3 l</div>
+          <div class="item-price">3,50</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Pina Colada-Limonade 0,3 l</div>
+          <div class="item-price">3,50</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Erdbeer-Limonade 0,3 l</div>
+          <div class="item-price">3,50</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Zitronen-Minze 0,3 l</div>
+          <div class="item-price">3,50</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Eisgetränke (Seite 12) -->
+    <section class="section" id="eisgetraenke">
+      <div class="section-title">
+        <h2>Eisgetränke</h2>
+        <span class="sub">mit Eis &amp; Sahne</span>
+      </div>
+
+      <div class="items">
+        <div class="item">
+          <div class="item-name">
+            Eiskaffee <span class="allergen">A,G,P</span>
+          </div>
+          <div class="item-desc">
+            Vanille- und Moccaeis, frischer Kaffee, Sahne und Soße.
+          </div>
+          <div class="item-price">5,90</div>
+        </div>
+        <div class="item">
+          <div class="item-name">
+            Eis-Schokolade <span class="allergen">A,F,G,P</span>
+          </div>
+          <div class="item-desc">
+            Vanille- und Schokoeis, frische Schokolade, Sahne und Soße.
+          </div>
+          <div class="item-price">5,90</div>
+        </div>
+        <div class="item">
+          <div class="item-name">
+            Milchshake <span class="allergen">A,G,P</span>
+          </div>
+          <div class="item-desc">
+            Eis nach Wahl, Milch, Sahne und Soße.
+          </div>
+          <div class="item-price">5,90</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Eis auf Heiß (Seite 13) -->
+    <section class="section" id="eis-auf-heiss">
+      <div class="section-title">
+        <h2>Eis auf Heiß</h2>
+        <span class="sub">heiße Früchte</span>
+      </div>
+
+      <div class="items">
+        <div class="item">
+          <div class="item-name">
+            Heiße Himbeeren <span class="allergen">A,G,P</span>
+          </div>
+          <div class="item-desc">
+            Vanilleeis, Sahne und heiße Himbeeren.
+          </div>
+          <div class="item-price">7,90</div>
+        </div>
+        <div class="item">
+          <div class="item-name">
+            Heiße Kirschen <span class="allergen">A,G,P</span>
+          </div>
+          <div class="item-desc">
+            Vanilleeis, Sahne und heiße Kirschen.
+          </div>
+          <div class="item-price">7,90</div>
+        </div>
+        <div class="item">
+          <div class="item-name">
+            Heiße Schoko <span class="allergen">A,F,G,P</span>
+          </div>
+          <div class="item-desc">
+            Vanilleeis, Sahne und heiße Schoko.
+          </div>
+          <div class="item-price">7,90</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Heiße Getränke, Kaffeespezialitäten & kalte Getränke (Seite 14) -->
+    <section class="section" id="heiss-kalt">
+      <div class="section-title">
+        <h2>Heiße Getränke</h2>
+        <span class="sub">Tee &amp; Spezialitäten</span>
+      </div>
+
+      <div class="items">
+        <div class="item">
+          <div class="item-name">1 Glas Tee</div>
+          <div class="item-desc">
+            Schwarzer Tee, Kamille, Pfefferminz, Früchte oder Hagebuttentee.
+          </div>
+          <div class="item-price">2,20</div>
+        </div>
+        <div class="item">
+          <div class="item-name">
+            Chai Latte <span class="allergen">12</span>
+          </div>
+          <div class="item-desc">Chai mit heißer Milch.</div>
+          <div class="item-price">3,50</div>
+        </div>
+        <div class="item">
+          <div class="item-name">
+            Cioccopuccino <span class="allergen">12,F,G,P</span>
+          </div>
+          <div class="item-desc">
+            Italienischer Cappuccino mit cremiger Schokolade aus besten Kakaobohnen.
+          </div>
+          <div class="item-price">3,50</div>
+        </div>
+        <div class="item">
+          <div class="item-name">
+            Ciocco Nera <span class="allergen">G,P</span>
+          </div>
+          <div class="item-desc">
+            In tazza grande – eine süße Umarmung aus Kakaosahne.
+          </div>
+          <div class="item-price">3,50</div>
+        </div>
+        <div class="item">
+          <div class="item-name">
+            Sahlab <span class="allergen">G,P</span>
+          </div>
+          <div class="item-desc">
+            Heißes orientalisches Getränk – Sahlab-Pulver mit Milch (nur im Winter).
+          </div>
+          <div class="item-price">3,50</div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top:14px;">
+        <h2>Kaffeespezialitäten</h2>
+        <span class="sub">Espresso &amp; mehr</span>
+      </div>
+
+      <div class="items">
+        <div class="item"><div class="item-name">Espresso <span class="allergen">12</span></div><div class="item-price">1,80</div></div>
+        <div class="item"><div class="item-name">Doppelter Espresso <span class="allergen">12</span></div><div class="item-price">2,30</div></div>
+        <div class="item"><div class="item-name">Kaffee normal <span class="allergen">12</span></div><div class="item-price">2,20</div></div>
+        <div class="item"><div class="item-name">Kaffee groß <span class="allergen">12</span></div><div class="item-price">2,70</div></div>
+        <div class="item"><div class="item-name">Kaffee koffeinfrei normal</div><div class="item-price">2,20</div></div>
+        <div class="item"><div class="item-name">Kaffee koffeinfrei groß</div><div class="item-price">2,70</div></div>
+        <div class="item"><div class="item-name">Cappuccino normal <span class="allergen">12,G,P</span></div><div class="item-price">2,90</div></div>
+        <div class="item"><div class="item-name">Cappuccino groß <span class="allergen">12,G,P</span></div><div class="item-price">3,40</div></div>
+        <div class="item"><div class="item-name">Cappuccino Sahne <span class="allergen">12,G,P</span></div><div class="item-price">3,40</div></div>
+        <div class="item"><div class="item-name">Latte Macchiato <span class="allergen">12,G,P</span></div><div class="item-price">3,20</div></div>
+        <div class="item"><div class="item-name">Latte Macchiato Jumbo <span class="allergen">12,G,P</span></div><div class="item-price">3,40</div></div>
+        <div class="item"><div class="item-name">Latte Macchiato Karamell <span class="allergen">12,G,P</span></div><div class="item-price">3,70</div></div>
+        <div class="item">
+          <div class="item-name">
+            Affogato Kaffee <span class="allergen">12,G,P</span>
+          </div>
+          <div class="item-desc">Espresso mit Vanilleeis.</div>
+          <div class="item-price">3,60</div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top:14px;">
+        <h2>Kalte Getränke</h2>
+        <span class="sub">0,33 l</span>
+      </div>
+
+      <div class="items">
+        <div class="item">
+          <div class="item-name">
+            Coca Cola <span class="allergen">1,3,4,12,13</span> / Fanta <span class="allergen">1,3,4,13</span> / Spezi <span class="allergen">1,3,4,13</span> / Sprite <span class="allergen">4,10</span>
+          </div>
+          <div class="item-price">2,90</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Wasser still / medium / classic 0,33 l</div>
+          <div class="item-price">2,90</div>
+        </div>
+        <div class="item">
+          <div class="item-name">
+            Eistee 0,33 l <span class="allergen">1,3,4</span>
+          </div>
+          <div class="item-price">2,90</div>
+        </div>
+        <div class="item">
+          <div class="item-name">
+            Red Bull 0,33 l <span class="allergen">1,3</span>
+          </div>
+          <div class="item-price">3,90</div>
+        </div>
+        <div class="item">
+          <div class="item-name">Saftschorle 0,33 l</div>
+          <div class="item-desc">verschiedene Geschmacksrichtungen.</div>
+          <div class="item-price">3,90</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Frische Crepes oder Waffel & Dessert (Seite 15) -->
+    <section class="section" id="crepes-waffeln">
+      <div class="section-title">
+        <h2>Frische Crêpes oder Waffel</h2>
+        <span class="sub">warm &amp; süß</span>
+      </div>
+
+      <div class="items">
+        <div class="item"><div class="item-name">Puderzucker <span class="allergen">A,C</span></div><div class="item-price">3,00</div></div>
+        <div class="item"><div class="item-name">Nutella mit Nuss <span class="allergen">A,C,E,F,G,P</span></div><div class="item-price">4,50</div></div>
+        <div class="item"><div class="item-name">Schoko <span class="allergen">A,C,F,G,P</span></div><div class="item-price">4,50</div></div>
+        <div class="item"><div class="item-name">Vanilleeis mit Sahne <span class="allergen">A,C,G,P</span></div><div class="item-price">4,90</div></div>
+        <div class="item">
+          <div class="item-name">
+            Früchte <span class="allergen">A,C,G,P</span>
+          </div>
+          <div class="item-desc">
+            Vanilleeis, Sahne, mit verschiedenen Früchten.
+          </div>
+          <div class="item-price">6,50</div>
+        </div>
+        <div class="item">
+          <div class="item-name">
+            Karamell <span class="allergen">A,C,G,P</span>
+          </div>
+          <div class="item-desc">
+            Vanilleeis, Sahne, mit Karamellstückchen und Karamellsoße.
+          </div>
+          <div class="item-price">6,50</div>
+        </div>
+        <div class="item"><div class="item-name">Banane <span class="allergen">A,C,G,P</span></div><div class="item-desc">Vanilleeis, Sahne und Banane.</div><div class="item-price">6,50</div></div>
+        <div class="item"><div class="item-name">Waldbeere <span class="allergen">A,C,G,P</span></div><div class="item-desc">Vanilleeis, Sahne und Waldbeeren.</div><div class="item-price">6,50</div></div>
+        <div class="item"><div class="item-name">Erdbeere <span class="allergen">A,C,G,P</span></div><div class="item-desc">Vanilleeis, Sahne und Erdbeeren.</div><div class="item-price">6,50</div></div>
+        <div class="item"><div class="item-name">Himbeere <span class="allergen">A,C,G,P</span></div><div class="item-desc">Vanilleeis, Sahne und Himbeeren.</div><div class="item-price">6,50</div></div>
+      </div>
+
+      <div class="section-title" style="margin-top:14px;">
+        <h2>Dessert</h2>
+        <span class="sub">süßer Abschluss</span>
+      </div>
+
+      <div class="items">
+        <div class="item"><div class="item-name">Tiramisu <span class="allergen">A,C,G,P</span></div><div class="item-price">4,90</div></div>
+        <div class="item"><div class="item-name">Kuchen <span class="allergen">A,C,G,P</span></div><div class="item-price">4,90</div></div>
+        <div class="item"><div class="item-name">Torten <span class="allergen">A,C,G,P</span></div><div class="item-price">4,90</div></div>
+      </div>
+    </section>
+
+    <!-- Waffel Spezialitäten (Seite 16) -->
+    <section class="section" id="waffel-spezial">
+      <div class="section-title">
+        <h2>Waffel Spezialitäten</h2>
+        <span class="sub">Casper Specials</span>
+      </div>
+
+      <div class="items">
+        <div class="item">
+          <div class="item-name">
+            Casper Waffel <span class="allergen">A,C,G,P</span>
+          </div>
+          <div class="item-desc">
+            Nutellasoße, Erdbeeren, Kiwi, Bananen, Eiskugeln nach Wahl.
+          </div>
+          <div class="item-price">6,50</div>
+        </div>
+
+        <div class="item">
+          <div class="item-name">
+            Mini Casper <span class="allergen">A,C,G,P</span>
+          </div>
+          <div class="item-desc">
+            Nutellasoße, Erdbeeren, Bananen, Smarties, Eiskugeln nach Wahl.
+          </div>
+          <div class="item-price">6,90</div>
+        </div>
+
+        <div class="item">
+          <div class="item-name">
+            Oreo Spezial <span class="allergen">A,C,G,P</span>
+          </div>
+          <div class="item-desc">
+            Nutellasoße, weiße Schokosoße, Erdbeeren, Bananen, Oreo, Eiskugeln nach Wahl.
+          </div>
+          <div class="item-price">6,30</div>
+        </div>
+
+        <div class="item">
+          <div class="item-name">
+            Nuss Crunch <span class="allergen">A,C,G,P</span>
+          </div>
+          <div class="item-desc">
+            Weiße Schokosoße, Erdbeeren, Bananen, Kindercountry, Giotto, Krokant, Eiskugeln nach Wahl.
+          </div>
+          <div class="item-price">6,90</div>
+        </div>
+
+        <div class="item">
+          <div class="item-name">
+            Apfelträumchen <span class="allergen">A,C,G,P</span>
+          </div>
+          <div class="item-desc">
+            Zimt-Apfelmussoße, Apfel, Bananen, Toffifee, Eiskugeln nach Wahl.
+          </div>
+          <div class="item-price">6,50</div>
+        </div>
+
+        <div class="item">
+          <div class="item-name">
+            Wunsch Waffel <span class="allergen">A,C,G,P</span>
+          </div>
+          <div class="item-desc">
+            Stelle dir deine Waffel mit Soßen, Früchten &amp; Toppings selbst zusammen.
+          </div>
+          <div class="item-price">6,90</div>
+        </div>
+      </div>
+
+      <p class="note">
+        <strong>Soßen:</strong> Nutella, weiße Schokolade, Erdbeersoße, Apfelmus, heiße Kirschen.<br>
+        <strong>Früchte:</strong> Erdbeeren, Heidelbeeren, Himbeeren, Bananen, Kiwi, Kirschen, Zimt-Apfel, Mango.<br>
+        <strong>Toppings:</strong> Oreo, Kinder Riegel, Yogurette, Kindercountry, Smarties, Toffifee, Kinder Bueno, Rafaello.
+      </p>
+    </section>
+
+    <!-- Allergene & Zusatzstoffe (Seite 17) -->
+    <section class="section section--light" id="allergene">
+      <div class="section-title">
+        <h2>Allergene &amp; Zusatzstoffe</h2>
+        <span class="sub">gemäß Auszeichnung</span>
+      </div>
+
+      <p class="note"><strong>Allergen-Legende:</strong></p>
+      <div class="allergen-legend">
+        <div class="legend-item"><code>A</code> Glutenhaltige Getreide / gluten+products</div>
+        <div class="legend-item"><code>C</code> Eier &amp; Eiererzeugnisse / eggs+products</div>
+        <div class="legend-item"><code>E</code> Erdnüsse, Nüsse allgemein / nuts+products</div>
+        <div class="legend-item"><code>F</code> Soja &amp; Sojaerzeugnisse / soy+products</div>
+        <div class="legend-item"><code>G</code> Milch / Milcheiweiß / milk protein+products</div>
+        <div class="legend-item"><code>P</code> Laktose / lactose</div>
+      </div>
+
+      <p class="note" style="margin-top:10px;">
+        <strong>Lebensmittel-Zusatzstoffe (Nummern):</strong><br>
+        1 = mit Farbstoff · 2 = mit Konservierungsstoffen · 3 = mit Antioxidationsmittel ·
+        4 = mit Geschmacksverstärkern · 5 = geschwefelt · 6 = geschwärzt · 7 = gewachst ·
+        8 = mit Phosphat · 9 = mit Süßungsmitteln · 10 = enthält eine Phenylalaninquelle ·
+        11 = Milcheiweiß · 12 = koffeinhaltig · 13 = chininhaltig · 14 = taurinhaltig ·
+        15 = genetisch verändert · 16 = mit Tartrazin · 17 = Nitritpökelsalz, Nitrat ·
+        18 = Säuerungsmittel.
+      </p>
+
+      <p class="note" style="margin-top:10px;">
+        Bei Unklarheiten oder Fragen zu Allergenen und Zusatzstoffen wenden Sie sich bitte an unser Personal.
+      </p>
+    </section>
+
+    <footer>
+      <p>© 2025 Caspers Eis – Globus Neutraubling</p>
+    </footer>
+
+  </div>
+</body>
+</html>
